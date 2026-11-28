@@ -1,0 +1,322 @@
+{
+  "entities": {
+    "Scheme": {
+      "title": "Scheme",
+      "description": "Indian government welfare scheme rules and document requirements stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "schemeId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier for the scheme."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Official scheme name."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["farming", "education", "health", "pension"],
+          "description": "Primary domain category of the scheme."
+        },
+        "ministry": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Administering ministry or department."
+        },
+        "benefitSummary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240,
+          "description": "Plain-language benefit summary."
+        },
+        "benefitAmountInr": {
+          "type": "number",
+          "description": "Annual or per-event monetary benefit in INR."
+        },
+        "maxIncomeInr": {
+          "type": "number",
+          "description": "Maximum annual household income threshold in INR (0 if no cap)."
+        },
+        "maxLandHectares": {
+          "type": "number",
+          "description": "Maximum agricultural landholding in hectares (0 if not applicable)."
+        },
+        "eligibilitySummary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500,
+          "description": "Detailed eligibility criteria."
+        },
+        "requiredDocuments": {
+          "type": "array",
+          "description": "List of required supporting documents."
+        },
+        "officialPortal": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200,
+          "description": "Official application portal domain."
+        },
+        "stateScope": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Geographic applicability (e.g. All India, Maharashtra)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "schemeId",
+        "name",
+        "category",
+        "ministry",
+        "benefitSummary",
+        "benefitAmountInr",
+        "maxIncomeInr",
+        "maxLandHectares",
+        "eligibilitySummary",
+        "requiredDocuments",
+        "officialPortal",
+        "stateScope",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CitizenSession": {
+      "title": "CitizenSession",
+      "description": "Saved multilingual voice/text/document consultation session for a citizen.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "ta", "mr"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "lastQuery": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "matchedSchemeIds": {
+          "type": "array"
+        },
+        "extractedFacts": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sessionId",
+        "userId",
+        "language",
+        "title",
+        "lastQuery",
+        "summary",
+        "matchedSchemeIds",
+        "extractedFacts",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DraftApplication": {
+      "title": "DraftApplication",
+      "description": "Pre-filled citizen scheme application draft with document checklist.",
+      "type": "object",
+      "properties": {
+        "applicationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schemeId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schemeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "applicantName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "annualIncomeInr": {
+          "type": "number"
+        },
+        "landHectares": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "ta", "mr"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "ready_to_submit", "submitted"]
+        },
+        "documentChecklist": {
+          "type": "array"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "applicationId",
+        "userId",
+        "schemeId",
+        "schemeName",
+        "applicantName",
+        "state",
+        "district",
+        "annualIncomeInr",
+        "landHectares",
+        "category",
+        "language",
+        "status",
+        "documentChecklist",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserActivity": {
+      "title": "UserActivity",
+      "description": "Per-user active presence and usage count for admin monitoring.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "ta", "mr"]
+        },
+        "consultationsCount": {
+          "type": "number"
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "language",
+        "consultationsCount",
+        "lastActiveAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/schemes/{schemeId}": {
+      "schema": { "$ref": "#/entities/Scheme" },
+      "description": "Publicly readable government scheme catalog managed by verified administrator."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/CitizenSession" },
+      "description": "Owner-isolated citizen voice/text/document sessions."
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/DraftApplication" },
+      "description": "Owner-isolated drafted scheme applications containing citizen PII."
+    },
+    "/user_activity/{userId}": {
+      "schema": { "$ref": "#/entities/UserActivity" },
+      "description": "Owner-written, admin-readable user activity and active presence records."
+    }
+  }
+}

@@ -1,0 +1,240 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'devstar3839@gcplab.me';
+    }
+
+    function isValidScheme(data) {
+      return data.keys().hasAll([
+        'schemeId', 'name', 'category', 'ministry', 'benefitSummary',
+        'benefitAmountInr', 'maxIncomeInr', 'maxLandHectares', 'eligibilitySummary',
+        'requiredDocuments', 'officialPortal', 'stateScope', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'schemeId', 'name', 'category', 'ministry', 'benefitSummary',
+        'benefitAmountInr', 'maxIncomeInr', 'maxLandHectares', 'eligibilitySummary',
+        'requiredDocuments', 'officialPortal', 'stateScope', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.schemeId) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+      data.category in ['farming', 'education', 'health', 'pension'] &&
+      data.ministry is string && data.ministry.size() >= 2 && data.ministry.size() <= 120 &&
+      data.benefitSummary is string && data.benefitSummary.size() >= 5 && data.benefitSummary.size() <= 240 &&
+      data.benefitAmountInr is number && data.benefitAmountInr >= 0 && data.benefitAmountInr <= 10000000 &&
+      data.maxIncomeInr is number && data.maxIncomeInr >= 0 && data.maxIncomeInr <= 10000000 &&
+      data.maxLandHectares is number && data.maxLandHectares >= 0 && data.maxLandHectares <= 1000 &&
+      data.eligibilitySummary is string && data.eligibilitySummary.size() >= 5 && data.eligibilitySummary.size() <= 500 &&
+      data.requiredDocuments is list && data.requiredDocuments.size() >= 1 && data.requiredDocuments.size() <= 10 &&
+      data.requiredDocuments[0] is string &&
+      data.officialPortal is string && data.officialPortal.size() >= 4 && data.officialPortal.size() <= 200 &&
+      data.stateScope is string && data.stateScope.size() >= 2 && data.stateScope.size() <= 80 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSession(data) {
+      return data.keys().hasAll([
+        'sessionId', 'userId', 'language', 'title', 'lastQuery',
+        'summary', 'matchedSchemeIds', 'extractedFacts', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'sessionId', 'userId', 'language', 'title', 'lastQuery',
+        'summary', 'matchedSchemeIds', 'extractedFacts', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.sessionId) &&
+      isValidId(data.userId) &&
+      data.userId == request.auth.uid &&
+      data.language in ['en', 'hi', 'ta', 'mr'] &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+      data.lastQuery is string && data.lastQuery.size() >= 1 && data.lastQuery.size() <= 1000 &&
+      data.summary is string && data.summary.size() <= 2000 &&
+      data.matchedSchemeIds is list && data.matchedSchemeIds.size() <= 10 &&
+      (data.matchedSchemeIds.size() == 0 || data.matchedSchemeIds[0] is string) &&
+      data.extractedFacts is string && data.extractedFacts.size() <= 2000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+        'applicationId', 'userId', 'schemeId', 'schemeName', 'applicantName',
+        'state', 'district', 'annualIncomeInr', 'landHectares', 'category',
+        'language', 'status', 'documentChecklist', 'notes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'applicationId', 'userId', 'schemeId', 'schemeName', 'applicantName',
+        'state', 'district', 'annualIncomeInr', 'landHectares', 'category',
+        'language', 'status', 'documentChecklist', 'notes', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.applicationId) &&
+      isValidId(data.userId) &&
+      data.userId == request.auth.uid &&
+      isValidId(data.schemeId) &&
+      data.schemeName is string && data.schemeName.size() >= 2 && data.schemeName.size() <= 140 &&
+      data.applicantName is string && data.applicantName.size() >= 1 && data.applicantName.size() <= 120 &&
+      data.state is string && data.state.size() >= 2 && data.state.size() <= 80 &&
+      data.district is string && data.district.size() <= 80 &&
+      data.annualIncomeInr is number && data.annualIncomeInr >= 0 && data.annualIncomeInr <= 100000000 &&
+      data.landHectares is number && data.landHectares >= 0 && data.landHectares <= 1000 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+      data.language in ['en', 'hi', 'ta', 'mr'] &&
+      data.status in ['draft', 'ready_to_submit', 'submitted'] &&
+      data.documentChecklist is list && data.documentChecklist.size() <= 12 &&
+      (data.documentChecklist.size() == 0 || data.documentChecklist[0] is string) &&
+      data.notes is string && data.notes.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUserActivity(data) {
+      return data.keys().hasAll([
+        'userId', 'displayName', 'email', 'language',
+        'consultationsCount', 'lastActiveAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'displayName', 'email', 'language',
+        'consultationsCount', 'lastActiveAt', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.userId) &&
+      data.userId == request.auth.uid &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.email == request.auth.token.email &&
+      data.language in ['en', 'hi', 'ta', 'mr'] &&
+      data.consultationsCount is number && data.consultationsCount >= 0 && data.consultationsCount <= 100000 &&
+      data.lastActiveAt is timestamp &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /schemes/{schemeId} {
+      allow get: if isValidId(schemeId);
+      allow list: if true;
+      allow create: if isAdmin() &&
+        isValidId(schemeId) &&
+        isValidScheme(incoming()) &&
+        incoming().schemeId == schemeId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(schemeId) &&
+        isValidScheme(incoming()) &&
+        incoming().schemeId == existing().schemeId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'ministry', 'benefitSummary',
+          'benefitAmountInr', 'maxIncomeInr', 'maxLandHectares',
+          'eligibilitySummary', 'requiredDocuments', 'officialPortal',
+          'stateScope', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(schemeId);
+    }
+
+    match /sessions/{sessionId} {
+      allow get: if isVerified() && isValidId(sessionId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerified() &&
+        isValidId(sessionId) &&
+        isValidSession(incoming()) &&
+        incoming().sessionId == sessionId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(sessionId) &&
+        isValidSession(incoming()) &&
+        (existing().userId == request.auth.uid || isAdmin()) &&
+        incoming().sessionId == existing().sessionId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'language', 'title', 'lastQuery', 'summary',
+          'matchedSchemeIds', 'extractedFacts', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(sessionId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /applications/{applicationId} {
+      allow get: if isVerified() && isValidId(applicationId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerified() &&
+        isValidId(applicationId) &&
+        isValidApplication(incoming()) &&
+        incoming().applicationId == applicationId &&
+        incoming().status == 'draft' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/schemes/$(incoming().schemeId));
+      allow update: if isVerified() &&
+        isValidId(applicationId) &&
+        isValidApplication(incoming()) &&
+        (existing().userId == request.auth.uid || isAdmin()) &&
+        (existing().status != 'submitted' || isAdmin()) &&
+        incoming().applicationId == existing().applicationId &&
+        incoming().userId == existing().userId &&
+        incoming().schemeId == existing().schemeId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'applicantName', 'state', 'district', 'annualIncomeInr',
+            'landHectares', 'category', 'language', 'status',
+            'documentChecklist', 'notes', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerified() && isValidId(applicationId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /user_activity/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidUserActivity(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().lastActiveAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidUserActivity(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().lastActiveAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'language', 'consultationsCount', 'lastActiveAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+  }
+}

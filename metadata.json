@@ -1,0 +1,10 @@
+{
+  "name": "Sarkari Saathi",
+  "description": "A voice-first AI agent helping every Indian citizen find eligible government schemes, verify documents, and draft applications in Hindi, Tamil, Marathi, and English.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
